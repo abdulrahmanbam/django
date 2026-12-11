@@ -247,7 +247,7 @@ async function openCourse(slug) {
     elements.dialogLessonCount.textContent = `${course.lesson_count} دروس · ${course.students_count} متعلم`;
     renderLessonOutline(course);
     updateEnrollButton(course);
-    elements.courseDialog.showModal();
+    if (!elements.courseDialog.open) elements.courseDialog.showModal();
   } catch (error) {
     showToast(error.message);
   }
