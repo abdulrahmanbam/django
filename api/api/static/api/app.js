@@ -421,6 +421,8 @@ function applyTranslations() {
   elements.search.placeholder = tr("searchPlaceholder");
   elements.search.setAttribute("aria-label", tr("searchLabel"));
   document.querySelector("#search-shortcut").textContent = tr("searchShortcut");
+  elements.loginOpen.setAttribute("aria-label", tr("login"));
+  elements.registerOpen.setAttribute("aria-label", tr("register"));
   document.querySelectorAll("[data-i18n]").forEach((element) => {
     element.textContent = tr(element.dataset.i18n);
   });
@@ -440,6 +442,7 @@ function applyTranslations() {
     element.textContent = language === "en" ? "→" : "←";
   });
   elements.languageCurrent.textContent = { ar: "العربية", en: "English", ur: "اردو" }[language];
+  document.querySelector("#language-short").textContent = { ar: "ع", en: "EN", ur: "اردو" }[language];
   elements.authTitle.textContent = tr(elements.registerForm.hidden ? "loginTitle" : "registerTitle");
   document.querySelectorAll("[data-language]").forEach((button) => {
     button.setAttribute("aria-checked", String(button.dataset.language === language));
@@ -899,6 +902,7 @@ document.addEventListener("click", (event) => {
   }
 });
 document.querySelector("#my-courses-button").addEventListener("click", showMyCourses);
+document.querySelector("#mobile-my-courses-button").addEventListener("click", showMyCourses);
 document.querySelector("#logout-button").addEventListener("click", async () => {
   try {
     await api("/api/auth/logout/", { method: "POST" });

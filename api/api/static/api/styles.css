@@ -127,6 +127,7 @@ button { color: inherit; }
   cursor: pointer;
 }
 .language-toggle:hover, .language-toggle[aria-expanded="true"] { border-color: #c8bdf5; color: var(--purple); }
+.language-toggle #language-short { display: none; }
 .language-chevron { color: #9998a8; font-size: 12px; }
 .language-menu {
   position: absolute;
@@ -156,6 +157,7 @@ button { color: inherit; }
 .language-menu button[aria-checked="true"] { background: #f0edff; color: var(--purple); font-weight: 800; }
 
 .user-menu { display: flex; align-items: center; gap: 10px; }
+.mobile-library-button { display: none; }
 .user-avatar, .instructor-avatar {
   width: 32px;
   height: 32px;
@@ -436,6 +438,25 @@ button { color: inherit; }
   .course-dialog-body h2 { padding-inline-end: 28px; font-size: 21px; }
   .dialog { padding: 23px 20px; }
   .course-dialog { padding: 0; }
+}
+
+@media (max-width: 500px) {
+  .site-header { padding-inline: 10px; }
+  .brand { gap: 6px; font-size: 16px; }
+  .brand-mark { width: 28px; height: 28px; border-radius: 9px 9px 9px 3px; font-size: 15px; }
+  .main-nav { display: none; }
+  .header-actions { gap: 3px; }
+  .header-actions .icon-button { width: 27px; height: 30px; }
+  .language-toggle { width: 43px; justify-content: center; padding: 0 5px; }
+  .language-toggle #language-current { display: none; }
+  .language-toggle #language-short { display: inline; }
+  .language-chevron { display: none; }
+  #login-open { width: 31px; min-height: 32px; padding: 0; overflow: hidden; font-size: 0; }
+  #login-open::before { content: "↪"; font-size: 16px; }
+  #register-open { width: 31px; min-height: 32px; padding: 0; font-size: 0; }
+  #register-open span { display: none; }
+  #register-open::before { content: "+"; font-size: 20px; line-height: 1; }
+  .mobile-library-button { display: inline-flex; }
 }
 
 html[lang="ur"] body { font-family: "Noto Naskh Arabic", "Segoe UI", Tahoma, Arial, sans-serif; }
