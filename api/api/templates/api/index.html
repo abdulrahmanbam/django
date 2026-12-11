@@ -1,0 +1,170 @@
+{% load static %}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8fc">
+  <meta name="description" content="تعلّم مهارات جديدة مع مسارات تعليمية عملية باللغة العربية.">
+  <title>مدارك — تعلّم يفتح لك آفاقًا</title>
+  <link rel="stylesheet" href="{% static 'api/styles.css' %}">
+  <script src="{% static 'api/app.js' %}" defer></script>
+</head>
+<body>
+  <div class="announcement">
+    <span class="announcement-dot"></span>
+    طريقك لمهارة جديدة يبدأ من هنا
+    <span class="announcement-sparkle" aria-hidden="true">✦</span>
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="مدارك، الصفحة الرئيسية">
+      <span class="brand-mark" aria-hidden="true">م</span>
+      <span>مدارك<span class="brand-period">.</span></span>
+    </a>
+    <nav class="main-nav" aria-label="التنقل الرئيسي">
+      <a class="nav-link active" href="#discover">اكتشف الدورات</a>
+      <button class="nav-link" id="my-courses-button" type="button">دوراتي</button>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-button search-shortcut" id="search-focus" type="button" aria-label="البحث">⌕</button>
+      <button class="button button-quiet" id="login-open" type="button">تسجيل الدخول</button>
+      <button class="button button-primary button-small" id="register-open" type="button">ابدأ التعلّم <span aria-hidden="true">←</span></button>
+      <div class="user-menu" id="user-menu" hidden>
+        <span class="user-avatar" id="user-avatar"></span>
+        <span class="user-name" id="user-name"></span>
+        <button class="button button-quiet button-small" id="logout-button" type="button">خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-icon">✳</span> تعلّم على طريقتك</div>
+        <h1 id="hero-title">مهارة اليوم،<br><span>فرصتك بكرة.</span></h1>
+        <p class="hero-description">دورات عملية وخبرات حقيقية تساعدك تكبر، خطوة بخطوة، وبالأسلوب اللي يناسبك.</p>
+        <div class="hero-actions">
+          <a class="button button-primary button-large" href="#discover">اكتشف الدورات <span aria-hidden="true">←</span></a>
+          <div class="learner-note"><span class="learner-stack" aria-hidden="true"><i>ن</i><i>ع</i><i>ل</i></span><span>تعلّم، طبّق، وتقدّم</span></div>
+        </div>
+        <div class="hero-proof"><span class="proof-star">★★★★★</span><span>محتوى عملي، من أول درس</span></div>
+      </div>
+      <div class="hero-art" aria-label="مسارات تعلّم متنوعة">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="hero-note note-top"><span class="note-icon note-icon-yellow">✳</span><span><b>تعلّم مهارة</b><small>بخطوات واضحة</small></span></div>
+        <div class="hero-note note-bottom"><span class="note-icon note-icon-purple">↗</span><span><b>اصنع فرصتك</b><small>كل درس يقرّبك</small></span></div>
+        <div class="hero-figure">
+          <div class="figure-halo"></div>
+          <div class="figure-card">
+            <div class="figure-window"><span></span><span></span><span></span><b>&lt;/&gt;</b></div>
+            <div class="figure-lines"><i></i><i></i><i></i><i></i></div>
+            <div class="figure-sun"></div>
+          </div>
+          <div class="figure-plant"><i></i><i></i><i></i><b></b></div>
+          <div class="figure-star star-one">✦</div><div class="figure-star star-two">✧</div>
+        </div>
+      </div>
+      <div class="hero-index"><span>01</span><i></i><span>03</span></div>
+    </section>
+
+    <section class="value-strip" aria-label="مميزات مدارك">
+      <div class="value-item"><span class="value-icon">✦</span><span><b>تعلّم عملي</b><small>معرفة تطبّقها فورًا</small></span></div>
+      <div class="value-item"><span class="value-icon value-icon-blue">◷</span><span><b>على وقتك</b><small>تقدّم بالسرعة المناسبة لك</small></span></div>
+      <div class="value-item"><span class="value-icon value-icon-green">↗</span><span><b>خطوتك القادمة</b><small>مسارات تبني مستقبلك</small></span></div>
+      <div class="value-item value-highlight"><span class="highlight-number" id="course-count">—</span><span><b>دورات متنوعة</b><small>في مجالات تهمّك</small></span></div>
+    </section>
+
+    <section class="catalog-section" id="discover">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">مكتبة مدارك</div>
+          <h2 id="catalog-title">تعلّم شيء <span>جديد اليوم</span></h2>
+          <p>اختَر المجال اللي يحمّسك، وابدأ بأول خطوة.</p>
+        </div>
+        <label class="search-box">
+          <span class="search-symbol" aria-hidden="true">⌕</span>
+          <input id="course-search" type="search" placeholder="وش حاب تتعلّم؟" autocomplete="off" aria-label="ابحث عن دورة">
+          <kbd>⌘ K</kbd>
+        </label>
+      </div>
+      <div class="category-row" id="category-list" aria-label="تصفية حسب المجال"></div>
+      <div class="catalog-status" id="catalog-status" role="status" aria-live="polite"></div>
+      <div class="course-grid" id="course-grid"></div>
+      <div class="empty-state" id="empty-state" hidden>
+        <span class="empty-icon">⌕</span>
+        <h3>ما لقينا دورات بهذا البحث</h3>
+        <p>جرّب كلمة ثانية أو اختر مجالًا مختلفًا.</p>
+      </div>
+    </section>
+
+    <section class="learning-banner">
+      <div class="banner-decoration" aria-hidden="true">✳</div>
+      <div>
+        <span class="banner-kicker">كل بداية تستاهل</span>
+        <h2>عندك هدف؟ خلّنا نقرّبك منه.</h2>
+        <p>ابدأ بدورة، وتقدّم درسًا بعد درس.</p>
+      </div>
+      <a class="button button-light button-large" href="#discover">تصفّح الدورات <span aria-hidden="true">←</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true">م</span><span>مدارك<span class="brand-period">.</span></span></a>
+    <p>مساحة تعلّم عربية، تكبر فيها مهارة وراء مهارة.</p>
+    <span class="footer-copy">صُنع للتعلّم، بكل حب <span aria-hidden="true">✦</span></span>
+  </footer>
+
+  <dialog class="dialog auth-dialog" id="auth-dialog">
+    <button class="dialog-close" type="button" data-close="auth-dialog" aria-label="إغلاق">×</button>
+    <div class="dialog-brand"><span class="brand-mark">م</span><span>مدارك<span class="brand-period">.</span></span></div>
+    <p class="dialog-kicker">مساحتك للتعلّم والنمو</p>
+    <h2 id="auth-title">أهلًا بعودتك</h2>
+    <div class="auth-tabs" role="tablist">
+      <button class="auth-tab active" type="button" data-auth-mode="login" role="tab" aria-selected="true">تسجيل الدخول</button>
+      <button class="auth-tab" type="button" data-auth-mode="register" role="tab" aria-selected="false">حساب جديد</button>
+    </div>
+    <form id="login-form" class="auth-form">
+      <label>اسم المستخدم<input name="username" autocomplete="username" required></label>
+      <label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="button button-primary button-wide" type="submit">دخول إلى حسابي <span>←</span></button>
+    </form>
+    <form id="register-form" class="auth-form" hidden>
+      <label>اسم المستخدم<input name="username" autocomplete="username" minlength="3" required></label>
+      <label>البريد الإلكتروني<input name="email" type="email" autocomplete="email" required></label>
+      <label>كلمة المرور<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+      <button class="button button-primary button-wide" type="submit">أنشئ حسابك <span>←</span></button>
+    </form>
+    <p class="form-message" id="auth-message" role="alert"></p>
+    <p class="privacy-note">كلمة مرورك تُحفظ بأمان باستخدام نظام Django.</p>
+  </dialog>
+
+  <dialog class="dialog course-dialog" id="course-dialog">
+    <button class="dialog-close" type="button" data-close="course-dialog" aria-label="إغلاق">×</button>
+    <div class="course-dialog-cover" id="dialog-cover"></div>
+    <div class="course-dialog-body">
+      <div class="course-meta" id="dialog-meta"></div>
+      <h2 id="dialog-title"></h2>
+      <p class="dialog-subtitle" id="dialog-subtitle"></p>
+      <p class="dialog-description" id="dialog-description"></p>
+      <div class="instructor-line"><span class="instructor-avatar" id="dialog-instructor-avatar"></span><span>يقدّمها <b id="dialog-instructor"></b></span></div>
+      <div class="curriculum-heading"><h3>محتوى الدورة</h3><span id="dialog-lesson-count"></span></div>
+      <ol class="lesson-list" id="dialog-lessons"></ol>
+      <button class="button button-primary button-wide" id="enroll-button" type="button"></button>
+      <p class="form-message" id="course-message" role="alert"></p>
+    </div>
+  </dialog>
+
+  <dialog class="dialog lesson-dialog" id="lesson-dialog">
+    <button class="dialog-close" type="button" data-close="lesson-dialog" aria-label="إغلاق">×</button>
+    <div class="lesson-kicker">مسارك التعليمي <span aria-hidden="true">✦</span></div>
+    <h2 id="lesson-title"></h2>
+    <div class="lesson-reading" id="lesson-content"></div>
+    <button class="button button-primary button-wide" id="complete-lesson-button" type="button">أنهيت هذا الدرس <span>✓</span></button>
+    <p class="form-message" id="lesson-message" role="status"></p>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
