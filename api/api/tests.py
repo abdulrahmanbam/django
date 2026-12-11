@@ -59,6 +59,15 @@ class AcademyApiTests(TestCase):
         self.assertEqual(response.json()[0]["category"], "Programming")
         self.assertEqual(categories.json(), ["پروگرامنگ"])
 
+    def test_unsupported_language_falls_back_to_arabic(self):
+        response = self.client.get(
+            reverse("course-detail", kwargs={"slug": self.course.slug}),
+            {"lang": "fr"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["title"], self.course.title)
+
     def test_registration_hashes_password_and_starts_session(self):
         response = self.client.post(
             reverse("api-register"),

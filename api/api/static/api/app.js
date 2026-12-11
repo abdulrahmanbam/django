@@ -55,6 +55,7 @@ const translations = {
     searchPlaceholder: "ما المهارة التي تريد تعلّمها؟",
     searchLabel: "ابحث عن دورة",
     searchShortcut: "Ctrl K",
+    close: "إغلاق",
     categoryLabel: "تصفية حسب المجال",
     allCategories: "الكل",
     loading: "نجهّز لك الدورات...",
@@ -160,6 +161,7 @@ const translations = {
     searchPlaceholder: "What would you like to learn?",
     searchLabel: "Search courses",
     searchShortcut: "Ctrl K",
+    close: "Close",
     categoryLabel: "Filter by topic",
     allCategories: "All",
     loading: "Finding the right courses for you...",
@@ -265,6 +267,7 @@ const translations = {
     searchPlaceholder: "آپ کیا سیکھنا چاہتے ہیں؟",
     searchLabel: "کورسز تلاش کریں",
     searchShortcut: "Ctrl K",
+    close: "بند کریں",
     categoryLabel: "موضوع کے لحاظ سے فلٹر",
     allCategories: "سب",
     loading: "آپ کے لیے کورسز تلاش کیے جا رہے ہیں...",
@@ -420,6 +423,9 @@ function applyTranslations() {
   document.querySelector("#search-shortcut").textContent = tr("searchShortcut");
   document.querySelectorAll("[data-i18n]").forEach((element) => {
     element.textContent = tr(element.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((element) => {
+    element.setAttribute("aria-label", tr(element.dataset.i18nAria));
   });
   document.querySelectorAll(".brand-name").forEach((element) => {
     element.replaceChildren(
