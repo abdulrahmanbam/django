@@ -16,11 +16,21 @@ class Course(models.Model):
         ADVANCED = "advanced", "متقدم"
 
     title = models.CharField(max_length=160)
+    title_en = models.CharField(max_length=160, blank=True, help_text="Course title in English.")
+    title_ur = models.CharField(max_length=160, blank=True, help_text="Course title in Urdu.")
     slug = models.SlugField(max_length=180, unique=True, blank=True)
     subtitle = models.CharField(max_length=220)
+    subtitle_en = models.CharField(max_length=220, blank=True, help_text="Course subtitle in English.")
+    subtitle_ur = models.CharField(max_length=220, blank=True, help_text="Course subtitle in Urdu.")
     description = models.TextField()
+    description_en = models.TextField(blank=True, help_text="Course description in English.")
+    description_ur = models.TextField(blank=True, help_text="Course description in Urdu.")
     category = models.CharField(max_length=60, db_index=True)
+    category_en = models.CharField(max_length=60, blank=True, help_text="Category in English.")
+    category_ur = models.CharField(max_length=60, blank=True, help_text="Category in Urdu.")
     instructor = models.CharField(max_length=120)
+    instructor_en = models.CharField(max_length=120, blank=True, help_text="Instructor name in English.")
+    instructor_ur = models.CharField(max_length=120, blank=True, help_text="Instructor name in Urdu.")
     level = models.CharField(max_length=20, choices=Level.choices, default=Level.BEGINNER)
     duration_hours = models.PositiveSmallIntegerField(default=1)
     accent = models.CharField(max_length=20, default="violet")
@@ -43,7 +53,11 @@ class Course(models.Model):
 class Lesson(models.Model):
     course = models.ForeignKey(Course, related_name="lessons", on_delete=models.CASCADE)
     title = models.CharField(max_length=180)
+    title_en = models.CharField(max_length=180, blank=True, help_text="Lesson title in English.")
+    title_ur = models.CharField(max_length=180, blank=True, help_text="Lesson title in Urdu.")
     content = models.TextField()
+    content_en = models.TextField(blank=True, help_text="Lesson content in English.")
+    content_ur = models.TextField(blank=True, help_text="Lesson content in Urdu.")
     position = models.PositiveSmallIntegerField()
     duration_minutes = models.PositiveSmallIntegerField(default=10)
 

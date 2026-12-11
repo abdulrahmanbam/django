@@ -11,7 +11,17 @@ class LessonInline(admin.TabularInline):
 class CourseAdmin(admin.ModelAdmin):
     list_display = ("title", "category", "instructor", "is_published", "featured")
     list_filter = ("category", "level", "is_published", "featured")
-    search_fields = ("title", "subtitle", "instructor")
+    search_fields = (
+        "title",
+        "title_en",
+        "title_ur",
+        "subtitle",
+        "subtitle_en",
+        "subtitle_ur",
+        "instructor",
+        "instructor_en",
+        "instructor_ur",
+    )
     prepopulated_fields = {"slug": ("title",)}
     inlines = [LessonInline]
 

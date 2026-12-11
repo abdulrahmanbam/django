@@ -42,26 +42,33 @@ def _user_payload(user):
     }
 
 
+def _api_error(code, message, status_code):
+    return JsonResponse(
+        {"error_code": code, "error": message},
+        status=status_code,
+    )
+
+
 @csrf_protect
 @require_POST
 def register(request):
     payload = _read_json(request)
     if payload is None:
-        return JsonResponse({"error": "أرسل بيانات صحيحة بصيغة JSON."}, status=400)
+        return _api_error("invalid_json", "أرسل بيانات صحيحة بصيغة JSON.", 400)
 
     username = payload.get("username")
     email = payload.get("email")
     password = payload.get("password")
     if not all(isinstance(value, str) for value in (username, email, password)):
-        return JsonResponse({"error": "اسم المستخدم والبريد وكلمة المرور مطلوبة."}, status=400)
+        return _api_error("required_fields", "اسم المستخدم والبريد وكلمة المرور مطلوبة.", 400)
 
     username, email = username.strip(), email.strip().lower()
     if not username or not email or not password:
-        return JsonResponse({"error": "لا يمكن ترك أي حقل فارغًا."}, status=400)
+        return _api_error("blank_fields", "لا يمكن ترك أي حقل فارغًا.", 400)
     if User.objects.filter(username__iexact=username).exists():
-        return JsonResponse({"error": "اسم المستخدم مستخدم بالفعل."}, status=400)
+        return _api_error("username_exists", "اسم المستخدم مستخدم بالفعل.", 400)
     if User.objects.filter(email__iexact=email).exists():
-        return JsonResponse({"error": "هذا البريد مسجل بالفعل."}, status=400)
+        return _api_error("email_exists", "هذا البريد مسجل بالفعل.", 400)
 
     user = User(username=username, email=email)
     try:
@@ -69,13 +76,13 @@ def register(request):
         user.full_clean(exclude=["password"], validate_unique=False)
         validate_password(password, user)
     except ValidationError as error:
-        return JsonResponse({"error": " ".join(error.messages)}, status=400)
+        return _api_error("invalid_registration", " ".join(error.messages), 400)
 
     try:
         user.set_password(password)
         user.save()
     except ValidationError as error:
-        return JsonResponse({"error": " ".join(error.messages)}, status=400)
+        return _api_error("invalid_registration", " ".join(error.messages), 400)
     login(request, user)
     return JsonResponse({"user": _user_payload(user)}, status=201)
 
@@ -85,16 +92,16 @@ def register(request):
 def login_view(request):
     payload = _read_json(request)
     if payload is None:
-        return JsonResponse({"error": "أرسل بيانات صحيحة بصيغة JSON."}, status=400)
+        return _api_error("invalid_json", "أرسل بيانات صحيحة بصيغة JSON.", 400)
 
     username = payload.get("username")
     password = payload.get("password")
     if not isinstance(username, str) or not isinstance(password, str):
-        return JsonResponse({"error": "اسم المستخدم وكلمة المرور مطلوبان."}, status=400)
+        return _api_error("required_fields", "اسم المستخدم وكلمة المرور مطلوبان.", 400)
 
     user = authenticate(request, username=username.strip(), password=password)
     if user is None:
-        return JsonResponse({"error": "اسم المستخدم أو كلمة المرور غير صحيحة."}, status=401)
+        return _api_error("invalid_credentials", "اسم المستخدم أو كلمة المرور غير صحيحة.", 401)
     login(request, user)
     return JsonResponse({"user": _user_payload(user)})
 
@@ -103,7 +110,7 @@ def login_view(request):
 @require_POST
 def logout_view(request):
     if not request.user.is_authenticated:
-        return JsonResponse({"error": "سجّل الدخول أولًا."}, status=401)
+        return _api_error("login_required", "سجّل الدخول أولًا.", 401)
     logout(request)
     return JsonResponse({"logged_out": True})
 
@@ -121,14 +128,33 @@ def course_categories(request):
     courses = Course.objects.filter(is_published=True)
     query = request.query_params.get("q", "").strip()
     if query:
-        courses = courses.filter(
-            Q(title__icontains=query)
-            | Q(subtitle__icontains=query)
-            | Q(description__icontains=query)
-            | Q(instructor__icontains=query)
-        )
-    categories = courses.order_by("category").values_list("category", flat=True).distinct()
-    return Response(list(categories))
+        courses = _search_courses(courses, query)
+    language = request.query_params.get("lang", "ar")
+    categories = set()
+    for arabic, english, urdu in courses.values_list("category", "category_en", "category_ur"):
+        translated = {"ar": arabic, "en": english, "ur": urdu}.get(language, arabic)
+        categories.add(translated or arabic)
+    return Response(sorted(categories, key=str.casefold))
+
+
+def _search_courses(queryset, query):
+    search = Q()
+    for field in (
+        "title",
+        "subtitle",
+        "description",
+        "instructor",
+        "title_en",
+        "subtitle_en",
+        "description_en",
+        "instructor_en",
+        "title_ur",
+        "subtitle_ur",
+        "description_ur",
+        "instructor_ur",
+    ):
+        search |= Q(**{f"{field}__icontains": query})
+    return queryset.filter(search)
 
 
 class TaskViewSet(viewsets.ModelViewSet):
@@ -156,14 +182,11 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
         query = self.request.query_params.get("q", "").strip()
         category = self.request.query_params.get("category", "").strip()
         if query:
+            queryset = _search_courses(queryset, query)
+        if category and category not in {"الكل", "All", "سب"}:
             queryset = queryset.filter(
-                Q(title__icontains=query)
-                | Q(subtitle__icontains=query)
-                | Q(description__icontains=query)
-                | Q(instructor__icontains=query)
+                Q(category=category) | Q(category_en=category) | Q(category_ur=category)
             )
-        if category and category != "الكل":
-            queryset = queryset.filter(category=category)
         return queryset.prefetch_related("lessons")
 
     def get_serializer_context(self):
@@ -198,7 +221,13 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
 def lesson_view(request, course_slug, lesson_id):
     course = get_object_or_404(Course, slug=course_slug, is_published=True)
     if not Enrollment.objects.filter(user=request.user, course=course).exists():
-        return Response({"detail": "يجب التسجيل في الدورة أولًا."}, status=status.HTTP_403_FORBIDDEN)
+        return Response(
+            {
+                "error_code": "enrollment_required",
+                "detail": "يجب التسجيل في الدورة أولًا.",
+            },
+            status=status.HTTP_403_FORBIDDEN,
+        )
 
     lesson = get_object_or_404(Lesson, pk=lesson_id, course=course)
     if request.method == "POST":
@@ -207,7 +236,3 @@ def lesson_view(request, course_slug, lesson_id):
 
     serializer = LessonContentSerializer(lesson, context={"request": request})
     return Response(serializer.data)
-
-class TaskViewSet(viewsets.ModelViewSet):
-    queryset = Task.objects.all()
-    serializer_class = TaskSerializer

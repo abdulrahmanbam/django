@@ -14,16 +14,30 @@ class AcademyApiTests(TestCase):
     def setUp(self):
         self.course = Course.objects.create(
             title="أساسيات بايثون",
+            title_en="Python basics",
+            title_ur="پائتھن کی بنیادیں",
             slug="python-basics",
             subtitle="تعلم البرمجة",
+            subtitle_en="Learn programming",
+            subtitle_ur="پروگرامنگ سیکھیں",
             description="دورة تجريبية",
+            description_en="A sample course",
+            description_ur="ایک نمونہ کورس",
             category="البرمجة",
+            category_en="Programming",
+            category_ur="پروگرامنگ",
             instructor="مدرب",
+            instructor_en="Instructor",
+            instructor_ur="استاد",
         )
         self.lesson = Lesson.objects.create(
             course=self.course,
             title="المقدمة",
+            title_en="Introduction",
+            title_ur="تعارف",
             content="محتوى الدرس",
+            content_en="Lesson content",
+            content_ur="سبق کا مواد",
             position=1,
         )
 
@@ -32,6 +46,18 @@ class AcademyApiTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual([course["slug"] for course in response.json()], ["python-basics"])
+
+    def test_course_and_categories_are_localized_and_searchable(self):
+        response = self.client.get(
+            reverse("course-list"),
+            {"lang": "en", "q": "Python", "category": "Programming"},
+        )
+        categories = self.client.get("/api/categories/?lang=ur")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()[0]["title"], "Python basics")
+        self.assertEqual(response.json()[0]["category"], "Programming")
+        self.assertEqual(categories.json(), ["پروگرامنگ"])
 
     def test_registration_hashes_password_and_starts_session(self):
         response = self.client.post(
@@ -72,11 +98,12 @@ class AcademyApiTests(TestCase):
 
         self.assertEqual(self.client.get(lesson_url).status_code, 403)
         Enrollment.objects.create(user=user, course=self.course)
-        lesson_response = self.client.get(lesson_url)
+        lesson_response = self.client.get(lesson_url, {"lang": "ur"})
         completion_response = self.client.post(lesson_url)
         completed_response = self.client.get(lesson_url)
 
-        self.assertEqual(lesson_response.json()["content"], "محتوى الدرس")
+        self.assertEqual(lesson_response.json()["title"], "تعارف")
+        self.assertEqual(lesson_response.json()["content"], "سبق کا مواد")
         self.assertEqual(completion_response.status_code, 200)
         self.assertTrue(completed_response.json()["completed"])
         self.assertEqual(LessonProgress.objects.filter(user=user, lesson=self.lesson).count(), 1)

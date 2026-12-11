@@ -1,14 +1,33 @@
 from rest_framework import serializers
 from .models import Course, Lesson, LessonProgress, Task
 
+
+class LocalizedSerializerMixin:
+    localized_fields = ()
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        request = self.context.get("request")
+        language = request.query_params.get("lang", "ar") if request else "ar"
+        if language not in {"en", "ur"}:
+            return data
+
+        for field in self.localized_fields:
+            translated = getattr(instance, f"{field}_{language}", "")
+            if translated:
+                data[field] = translated
+        return data
+
+
 class TaskSerializer(serializers.ModelSerializer):
     class Meta:
         model = Task
         fields = '__all__'
 
 
-class LessonOutlineSerializer(serializers.ModelSerializer):
+class LessonOutlineSerializer(LocalizedSerializerMixin, serializers.ModelSerializer):
     completed = serializers.SerializerMethodField()
+    localized_fields = ("title",)
 
     class Meta:
         model = Lesson
@@ -19,11 +38,12 @@ class LessonOutlineSerializer(serializers.ModelSerializer):
         return lesson.id in completed_ids
 
 
-class CourseSerializer(serializers.ModelSerializer):
+class CourseSerializer(LocalizedSerializerMixin, serializers.ModelSerializer):
     lessons = LessonOutlineSerializer(many=True, read_only=True)
     lesson_count = serializers.IntegerField(read_only=True)
     students_count = serializers.IntegerField(read_only=True)
     enrolled = serializers.BooleanField(read_only=True)
+    localized_fields = ("title", "subtitle", "description", "category", "instructor")
 
     class Meta:
         model = Course
@@ -46,8 +66,9 @@ class CourseSerializer(serializers.ModelSerializer):
         )
 
 
-class LessonContentSerializer(serializers.ModelSerializer):
+class LessonContentSerializer(LocalizedSerializerMixin, serializers.ModelSerializer):
     completed = serializers.SerializerMethodField()
+    localized_fields = ("title", "content")
 
     class Meta:
         model = Lesson
